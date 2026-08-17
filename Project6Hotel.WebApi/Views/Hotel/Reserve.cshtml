@@ -1,0 +1,483 @@
+﻿@model Project6Hotel.Models.HotelReservationViewModel
+
+@{
+    ViewData["Title"] = $"{Model.HotelName} - Rezervasyon Detayı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var defaultPhoto = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80";
+    var photoSrc = string.IsNullOrWhiteSpace(Model.PhotoUrl) ? defaultPhoto : Model.PhotoUrl;
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<style>
+    :root {
+        --res-wine: #6B1D2F;
+        --res-wine-hover: #531423;
+        --res-gold: #C5A880;
+        --res-gold-dark: #8C6D37;
+        --res-bg: #FAF7F2;
+        --res-card: #FFFFFF;
+        --res-ink: #1C1917;
+        --res-muted: #78716C;
+        --res-border: #E7E0D8;
+        --res-champagne: #F5EFEB;
+    }
+
+    .reserve-page {
+        background-color: var(--res-bg);
+        min-height: 100vh;
+        padding: 32px 20px 80px;
+        color: var(--res-ink);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .reserve-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .back-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--res-wine);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 8px 14px;
+        background: #fff;
+        border: 1px solid var(--res-border);
+        border-radius: 10px;
+        margin-bottom: 24px;
+        transition: all .2s ease;
+    }
+
+        .back-nav:hover {
+            background: var(--res-champagne);
+            transform: translateX(-3px);
+        }
+
+    .reserve-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 32px;
+        align-items: start;
+    }
+
+    /* Sol Kart */
+    .hotel-main-card {
+        background: var(--res-card);
+        border: 1px solid var(--res-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    }
+
+    .hotel-hero-media {
+        position: relative;
+        height: 380px;
+        width: 100%;
+        background: #e6d5b4;
+    }
+
+        .hotel-hero-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .hero-badge-city {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--res-wine);
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 99px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .hotel-info-section {
+        padding: 28px;
+    }
+
+    .hotel-title {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--res-ink);
+        margin: 0 0 10px;
+    }
+
+    .hotel-address {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--res-muted);
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .rating-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--res-champagne);
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--res-border);
+    }
+
+        .rating-pill .score-box {
+            background: var(--res-wine);
+            color: #fff;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+    .amenities-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--res-border);
+    }
+
+    .amenity-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: var(--res-bg);
+        border: 1px solid var(--res-border);
+        color: var(--res-ink);
+        padding: 7px 14px;
+        border-radius: 10px;
+    }
+
+    /* Harita Bölümü */
+    .map-card-wrapper {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid var(--res-border);
+    }
+
+    .map-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+        .map-heading h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--res-ink);
+        }
+
+    #hotelLeafletMap {
+        height: 320px;
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid var(--res-border);
+        z-index: 1;
+    }
+
+    /* Sağ Rezervasyon Paneli */
+    .booking-summary-panel {
+        background: var(--res-card);
+        border: 1px solid var(--res-border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 12px 36px rgba(0,0,0,0.06);
+        position: sticky;
+        top: 24px;
+    }
+
+    .panel-header-title {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0 0 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--res-border);
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        font-size: 13.5px;
+        border-bottom: 1px dashed var(--res-border);
+    }
+
+        .summary-row .label {
+            color: var(--res-muted);
+        }
+
+        .summary-row .val {
+            font-weight: 700;
+            color: var(--res-ink);
+        }
+
+    .total-price-box {
+        background: var(--res-champagne);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 20px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+
+        .total-price-box .total-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--res-ink);
+        }
+
+        .total-price-box .total-amount {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--res-wine);
+        }
+
+    .res-form-group {
+        margin-bottom: 14px;
+    }
+
+        .res-form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--res-muted);
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            margin-bottom: 6px;
+        }
+
+        .res-form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--res-border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #fff;
+            transition: all .2s ease;
+            box-sizing: border-box;
+        }
+
+            .res-form-group input:focus {
+                outline: none;
+                border-color: var(--res-wine);
+                box-shadow: 0 0 0 3px rgba(107,29,47,0.12);
+            }
+
+    .confirm-btn {
+        width: 100%;
+        background: var(--res-wine);
+        color: #fff;
+        border: none;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .2s ease;
+        margin-top: 8px;
+    }
+
+        .confirm-btn:hover {
+            background: var(--res-wine-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(107,29,47,0.25);
+        }
+
+    @@media (max-width: 992px) {
+        .reserve-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-summary-panel {
+            position: static;
+        }
+    }
+</style>
+
+<div class="reserve-page">
+    <div class="reserve-container">
+
+        <a href="javascript:history.back()" class="back-nav">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6" /></svg>
+            Otel Aramasına Dön
+        </a>
+
+        <div class="reserve-grid">
+
+            <!-- SOL BLOK: Otel Detayı & Harita -->
+            <div class="hotel-main-card">
+                <div class="hotel-hero-media">
+                    <img src="@photoSrc" alt="@Model.HotelName" onerror="this.onerror=null;this.src='@defaultPhoto';" />
+                    <span class="hero-badge-city">@Model.City</span>
+                </div>
+
+                <div class="hotel-info-section">
+                    <h1 class="hotel-title">@Model.HotelName</h1>
+
+                    <div class="hotel-address">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--res-gold-dark);"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+                        <span>@Model.Address</span>
+                    </div>
+
+                    <div class="rating-pill">
+                        <span class="score-box">@Model.ReviewScore.ToString("0.0")</span>
+                        <div>
+                            <div style="font-weight:700; font-size:13.5px; color:var(--res-ink);">@Model.ReviewScoreWord</div>
+                            <div style="font-size:11.5px; color:var(--res-muted);">@(Model.ReviewCount > 0 ? Model.ReviewCount : 120) doğrulanmış misafir yorumu</div>
+                        </div>
+                    </div>
+
+                    <div class="amenities-row">
+                        <span class="amenity-chip">✓ Ücretsiz Wi-Fi</span>
+                        <span class="amenity-chip">✓ Açık Büfe Kahvaltı</span>
+                        <span class="amenity-chip">✓ 24 Saat Resepsiyon</span>
+                        <span class="amenity-chip">✓ Otopark</span>
+                        <span class="amenity-chip">✓ Klima</span>
+                    </div>
+
+                    <!-- Canlı Harita -->
+                    <div class="map-card-wrapper">
+                        <div class="map-heading">
+                            <h3>📍 Konum & Canlı Harita</h3>
+                            <span style="font-size:12px; color:var(--res-muted);">OpenStreetMap Entegrasyonu</span>
+                        </div>
+                        <div id="hotelLeafletMap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ BLOK: Fiyat Özeti & Rezervasyon Formu -->
+            <div class="booking-summary-panel">
+                <h2 class="panel-header-title">Konaklama Özeti</h2>
+
+                <div class="summary-row">
+                    <span class="label">Giriş Tarihi</span>
+                    <span class="val">@Model.CheckInDate.ToString("dd MMMM yyyy")</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Çıkış Tarihi</span>
+                    <span class="val">@Model.CheckOutDate.ToString("dd MMMM yyyy")</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Konaklama Süresi</span>
+                    <span class="val">@Model.TotalNights Gece</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Misafir Sayısı</span>
+                    <span class="val">@Model.AdultCount Yetişkin</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Gecelik Fiyat</span>
+                    <span class="val">₺@Model.PricePerNight.ToString("N0")</span>
+                </div>
+
+                <div class="total-price-box">
+                    <div>
+                        <div class="total-label">Toplam Tutar</div>
+                        <div style="font-size:11.5px; color:var(--res-muted);">Vergiler ve ücretler dahildir</div>
+                    </div>
+                    <div class="total-amount">₺@Model.TotalPrice.ToString("N0")</div>
+                </div>
+
+                <form method="post" action="#">
+                    <div class="res-form-group">
+                        <label for="fullName">Misafir Ad Soyad</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Örn: Ahmet Yılmaz" />
+                    </div>
+                    <div class="res-form-group">
+                        <label for="email">E-Posta Adresi</label>
+                        <input type="email" id="email" name="email" required placeholder="ad.soyad@example.com" />
+                    </div>
+                    <div class="res-form-group">
+                        <label for="phone">Telefon Numarası</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="05XX XXX XX XX" />
+                    </div>
+
+                    <button type="submit" class="confirm-btn">
+                        Rezervasyonu Onayla ve Tamamla
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const cityName = "@Html.Raw(Model.City)";
+        const hotelName = "@Html.Raw(Model.HotelName)";
+        const mapContainer = document.getElementById("hotelLeafletMap");
+
+        if (!mapContainer) return;
+
+        // Varsayılan Türkiye koordinatları
+        let defaultLat = 38.6748;
+        let defaultLon = 39.2225;
+
+        // OpenStreetMap Geocoding: Önce otel adı + şehir ile ara, bulamazsa sadece şehir ile ara
+        const queryUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(hotelName + ' ' + cityName)}&limit=1`;
+
+        fetch(queryUrl, { headers: { 'Accept-Language': 'tr' } })
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    renderMap(parseFloat(data[0].lat), parseFloat(data[0].lon), 15);
+                } else {
+                    // Otel bulunamadıysa doğrudan şehri ara
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName)}&limit=1`, { headers: { 'Accept-Language': 'tr' } })
+                        .then(r => r.json())
+                        .then(cityData => {
+                            if (cityData && cityData.length > 0) {
+                                renderMap(parseFloat(cityData[0].lat), parseFloat(cityData[0].lon), 13);
+                            } else {
+                                renderMap(defaultLat, defaultLon, 12);
+                            }
+                        })
+                        .catch(() => renderMap(defaultLat, defaultLon, 12));
+                }
+            })
+            .catch(() => {
+                renderMap(defaultLat, defaultLon, 12);
+            });
+
+        function renderMap(lat, lon, zoomLevel) {
+            const map = L.map('hotelLeafletMap', { scrollWheelZoom: false }).setView([lat, lon], zoomLevel);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap katkıda bulunanlar'
+            }).addTo(map);
+
+            const customMarker = L.marker([lat, lon]).addTo(map);
+            customMarker.bindPopup(`
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; text-align:center; padding:4px;">
+                    <b style="color:#6B1D2F; font-size:13.5px; display:block;">${hotelName}</b>
+                    <span style="font-size:11.5px; color:#666;">${cityName}</span>
+                </div>
+            `).openPopup();
+        }
+    });
+</script>

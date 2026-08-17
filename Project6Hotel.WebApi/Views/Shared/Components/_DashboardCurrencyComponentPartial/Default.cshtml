@@ -1,0 +1,55 @@
+﻿@model Project6Hotel.Models.CurrencyViewModel
+
+<div class="info-panel">
+    <div class="info-panel-head">
+        <div class="info-panel-head-title">
+            <svg><use href="#ic-coin" /></svg>
+            <span>CANLI DÖVİZ KURU</span>
+        </div>
+        <span style="font-size:12px; color:var(--text-2); font-weight:600;">@(Model != null ? Model.LastUpdated.ToString("HH:mm") : DateTime.Now.ToString("HH:mm"))</span>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="info-row">
+            <div class="info-item trend-up">
+                <svg><use href="#ic-coin" /></svg>
+                <div>
+                    <div class="i-label">USD / TRY</div>
+                    <div class="i-value">
+                        ₺@Model.UsdToTry.ToString("N2")
+                        <svg><use href="#ic-up" /></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-item trend-up">
+                <svg><use href="#ic-coin" /></svg>
+                <div>
+                    <div class="i-label">EUR / TRY</div>
+                    <div class="i-value">
+                        ₺@Model.EurToTry.ToString("N2")
+                        <svg><use href="#ic-up" /></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-item trend-up">
+                <svg><use href="#ic-coin" /></svg>
+                <div>
+                    <div class="i-label">GBP / TRY</div>
+                    <div class="i-value">
+                        ₺@Model.GbpToTry.ToString("N2")
+                        <svg><use href="#ic-up" /></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div style="font-size:12.5px; color:var(--text-2); padding:10px 0;">
+            Döviz kuru verisi yüklenemedi.
+        </div>
+    }
+</div>

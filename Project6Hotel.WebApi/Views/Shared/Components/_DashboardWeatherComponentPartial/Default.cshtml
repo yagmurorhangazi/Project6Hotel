@@ -1,0 +1,43 @@
+﻿@model Project6Hotel.Models.WeatherViewModel
+
+<div class="info-panel">
+    <div class="info-panel-head">
+        <div class="info-panel-head-title">
+            <svg><use href="#ic-sun" /></svg>
+            <span>HAVA DURUMU (@(Model?.CityName ?? "Şehir"))</span>
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="info-row">
+            <div class="info-item">
+                <svg><use href="#ic-sun" /></svg>
+                <div>
+                    <div class="i-label">Sıcaklık</div>
+                    <div class="i-value">@Model.Temperature°C</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <svg><use href="#ic-sun" /></svg>
+                <div>
+                    <div class="i-label">Hissedilen</div>
+                    <div class="i-value">@Model.FeelsLike°C</div>
+                </div>
+            </div>
+            <div class="info-item">
+                <svg><use href="#ic-cloud" /></svg>
+                <div>
+                    <div class="i-label">Durum</div>
+                    <div class="i-value" style="font-size:12.5px;">@Model.Description</div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div style="font-size:12.5px; color:var(--text-2); padding:10px 0;">
+            Hava durumu bilgisi yüklenemedi.
+        </div>
+    }
+</div>

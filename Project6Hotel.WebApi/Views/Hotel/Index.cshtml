@@ -1,0 +1,350 @@
+﻿@model Project6Hotel.Models.HotelDashboardViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Otel Ara & Karşılaştır";
+    var hotelCount = Model.Hotels?.Count ?? 0;
+}
+
+<!-- HERO ARAMA ALANI -->
+<section class="hero">
+    <div class="hero-photo"></div>
+    <div class="wrap">
+        <h1>Kalacağın yeri bul, hayalindeki tatile bir adım kal.</h1>
+        <p>400'den fazla otel arasından, sana en uygun konaklamayı canlı kur ve hava durumu bilgisiyle birlikte karşılaştır.</p>
+
+        <form id="hero-search-form" asp-controller="Hotel" asp-action="Index" method="get" class="searchbox">
+            <div class="sfield">
+                <label><svg><use href="#ic-pin" /></svg>Nereye</label>
+                <input type="text" id="main-city-input" name="searchCity" value="@Model.SearchCity" placeholder="Şehir veya bölge yaz" required list="city-list" autocomplete="off">
+                <datalist id="city-list">
+                    <option value="Elazığ">
+                    <option value="Istanbul">
+                    <option value="Antalya">
+                    <option value="İzmir">
+                    <option value="Ankara">
+                    <option value="Bodrum">
+                    <option value="Kapadokya">
+                    <option value="Çeşme">
+                    <option value="Fethiye">
+                    <option value="Trabzon">
+                </datalist>
+            </div>
+            <div class="sfield">
+                <label><svg><use href="#ic-cal" /></svg>Giriş</label>
+                <input type="date" name="checkInDate" value="@Model.CheckInDate.ToString("yyyy-MM-dd")" required>
+            </div>
+            <div class="sfield">
+                <label><svg><use href="#ic-cal" /></svg>Çıkış</label>
+                <input type="date" name="checkOutDate" value="@Model.CheckOutDate.ToString("yyyy-MM-dd")" required>
+            </div>
+            <div class="sfield">
+                <label><svg><use href="#ic-users" /></svg>Misafir</label>
+                <div class="guest-stepper">
+                    <input type="number" name="adultCount" value="@Model.AdultCount" min="1" max="8" style="width:40px; font-weight:700; border:none; background:transparent; text-align:center;">
+                </div>
+            </div>
+            <button type="submit" class="search-btn">
+                <svg><use href="#ic-search" /></svg>Ara
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- CANLI BILGI PANOLARI (HAVA DURUMU & DÖVIZ) -->
+<div class="wrap info-strip-wrap" id="pano">
+    @await Component.InvokeAsync("_DashboardWeatherComponentPartial", new { city = Model.SearchCity })
+    @await Component.InvokeAsync("_DashboardCurrencyComponentPartial")
+</div>
+
+<!-- OTEL SONUÇLARI VE SOL FİLTRE PANELİ -->
+<div class="wrap" id="sonuclar" style="margin-top:36px;">
+    <div class="content">
+
+        <!-- SOL SIDEBAR (FİLTRELEME) -->
+        <aside class="sidebar">
+            <h3>Filtrele</h3>
+
+            <!-- 1. Arama Kutusu -->
+            <div class="filter-block">
+                <div class="search-input">
+                    <svg><use href="#ic-search" /></svg>
+                    <input type="text" id="filter-text" placeholder="Otel veya şehir ara..." oninput="applyFilters()" autocomplete="off">
+                </div>
+            </div>
+
+            <!-- 2. Gecelik Fiyat Slider -->
+            <div class="filter-block">
+                <div class="filter-block-title">GECELİK FİYAT</div>
+                <div class="price-range">
+                    <input type="range" id="price-slider" min="1000" max="60000" step="500" value="60000" oninput="applyFilters()">
+                    <div class="val">Maks. ₺<span id="price-val">60.000</span></div>
+                </div>
+            </div>
+
+            <!-- 3. Yıldız Sınıfı -->
+            <div class="filter-block">
+                <div class="filter-block-title">YILDIZ SINIFI</div>
+                <div class="check-row star-row" data-star="5" onclick="toggleFilter(this)">
+                    <div class="left">
+                        <div class="box"><svg><use href="#ic-check" /></svg></div>
+                        <div class="stars-inline" style="color:var(--gold); letter-spacing:2px;">★★★★★</div>
+                    </div>
+                    <span class="count" id="count-5">0</span>
+                </div>
+                <div class="check-row star-row" data-star="4" onclick="toggleFilter(this)">
+                    <div class="left">
+                        <div class="box"><svg><use href="#ic-check" /></svg></div>
+                        <div class="stars-inline" style="color:var(--gold); letter-spacing:2px;">★★★★</div>
+                    </div>
+                    <span class="count" id="count-4">0</span>
+                </div>
+                <div class="check-row star-row" data-star="3" onclick="toggleFilter(this)">
+                    <div class="left">
+                        <div class="box"><svg><use href="#ic-check" /></svg></div>
+                        <div class="stars-inline" style="color:var(--gold); letter-spacing:2px;">★★★</div>
+                    </div>
+                    <span class="count" id="count-3">0</span>
+                </div>
+            </div>
+
+            <!-- 4. Olanaklar -->
+            <div class="filter-block">
+                <div class="filter-block-title">OLANAKLAR</div>
+                <div class="check-row am-row" data-am="wifi" onclick="toggleFilter(this)">
+                    <div class="left"><div class="box"><svg><use href="#ic-check" /></svg></div><div class="txt">Ücretsiz Wi-Fi</div></div>
+                </div>
+                <div class="check-row am-row" data-am="havuz" onclick="toggleFilter(this)">
+                    <div class="left"><div class="box"><svg><use href="#ic-check" /></svg></div><div class="txt">Havuz</div></div>
+                </div>
+                <div class="check-row am-row" data-am="kahvalti" onclick="toggleFilter(this)">
+                    <div class="left"><div class="box"><svg><use href="#ic-check" /></svg></div><div class="txt">Kahvaltı Dahil</div></div>
+                </div>
+                <div class="check-row am-row" data-am="spa" onclick="toggleFilter(this)">
+                    <div class="left"><div class="box"><svg><use href="#ic-check" /></svg></div><div class="txt">Spa</div></div>
+                </div>
+            </div>
+
+            <!-- Temizle Butonu -->
+            <button class="clear-btn" type="button" onclick="clearFilters()">Filtreleri Temizle</button>
+        </aside>
+
+        <!-- SAĞ OTEL LİSTESİ -->
+        <main>
+            <div class="results-head">
+                <div>
+                    <h2>@Model.SearchCity Otelleri</h2>
+                    <p><span id="count-num">@hotelCount</span> otel listelendi</p>
+                </div>
+                <select class="sort-select" id="sort-select" onchange="sortHotels()">
+                    <option value="onerilen">Önerilen</option>
+                    <option value="fiyat-artan">Fiyat: Düşükten Yükseğe</option>
+                    <option value="fiyat-azalan">Fiyat: Yüksekten Düşüğe</option>
+                    <option value="puan">En Yüksek Puan</option>
+                </select>
+            </div>
+
+            <!-- OTEL LİSTESİ RENDER ALANI -->
+            @await Html.PartialAsync("~/Views/Shared/Components/_DashboardHotelListComponentPartial/Default.cshtml", Model.Hotels)
+        </main>
+
+    </div>
+</div>
+
+<!-- CANLI FİLTRELEME, SIRALAMA & FAVORİ SCRIPTI -->
+<script>
+    let activeStars = new Set();
+    let activeAmenities = new Set();
+
+    function updateCounts() {
+        const cards = document.querySelectorAll('.hotel-item-card');
+        [3, 4, 5].forEach(s => {
+            let count = 0;
+            cards.forEach(c => {
+                const starVal = parseInt(c.getAttribute('data-stars')) || 0;
+                if (starVal === s) count++;
+            });
+            const el = document.getElementById('count-' + s);
+            if (el) el.textContent = count;
+        });
+    }
+
+    function toggleFilter(el) {
+        el.classList.toggle('active');
+        const star = el.getAttribute('data-star');
+        const am = el.getAttribute('data-am');
+
+        if (star) {
+            if (activeStars.has(star)) activeStars.delete(star);
+            else activeStars.add(star);
+        }
+
+        if (am) {
+            if (activeAmenities.has(am)) activeAmenities.delete(am);
+            else activeAmenities.add(am);
+        }
+
+        applyFilters();
+    }
+
+    function normalizeTurkish(text) {
+        if (!text) return '';
+        return text
+            .replace(/İ/g, 'i')
+            .replace(/I/g, 'ı')
+            .toLocaleLowerCase('tr-TR')
+            .trim();
+    }
+
+    function applyFilters() {
+        const rawInput = document.getElementById('filter-text')?.value || '';
+        const query = normalizeTurkish(rawInput);
+        const maxPrice = Number(document.getElementById('price-slider')?.value || 60000);
+
+        const priceValEl = document.getElementById('price-val');
+        if (priceValEl) priceValEl.textContent = maxPrice.toLocaleString('tr-TR');
+
+        const cards = document.querySelectorAll('.hotel-item-card');
+        let visibleCount = 0;
+
+        cards.forEach(c => {
+            const name = normalizeTurkish(c.getAttribute('data-name'));
+            const city = normalizeTurkish(c.getAttribute('data-city'));
+            const address = normalizeTurkish(c.getAttribute('data-address'));
+            const price = Number(c.getAttribute('data-price')) || 0;
+            const star = c.getAttribute('data-stars') || '0';
+
+            const matchesText = !query || name.includes(query) || city.includes(query) || address.includes(query);
+            const matchesPrice = price <= maxPrice;
+            const matchesStar = activeStars.size === 0 || activeStars.has(star);
+
+            if (matchesText && matchesPrice && matchesStar) {
+                c.style.display = 'grid';
+                visibleCount++;
+            } else {
+                c.style.display = 'none';
+            }
+        });
+
+        const countNumEl = document.getElementById('count-num');
+        if (countNumEl) countNumEl.textContent = visibleCount;
+
+        const noMatch = document.getElementById('no-filter-match');
+        if (noMatch) {
+            noMatch.style.display = (visibleCount === 0 && cards.length > 0) ? 'block' : 'none';
+        }
+    }
+
+    // Sol arama çubuğunda Enter'a basıldığında şehri yeniden arat
+    document.getElementById('filter-text')?.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const cityQuery = this.value.trim();
+            if (cityQuery.length > 0) {
+                const mainInput = document.getElementById('main-city-input');
+                const searchForm = document.getElementById('hero-search-form');
+                if (mainInput && searchForm) {
+                    mainInput.value = cityQuery;
+                    searchForm.submit();
+                }
+            }
+        }
+    });
+
+    function sortHotels() {
+        const sort = document.getElementById('sort-select')?.value;
+        const container = document.getElementById('hotel-list');
+        if (!container) return;
+        const cards = Array.from(document.querySelectorAll('.hotel-item-card'));
+
+        cards.sort((a, b) => {
+            const pA = Number(a.getAttribute('data-price')) || 0;
+            const pB = Number(b.getAttribute('data-price')) || 0;
+            const sA = Number(a.getAttribute('data-score')) || 0;
+            const sB = Number(b.getAttribute('data-score')) || 0;
+
+            if (sort === 'fiyat-artan') return pA - pB;
+            if (sort === 'fiyat-azalan') return pB - pA;
+            if (sort === 'puan') return sB - sA;
+            return 0;
+        });
+
+        cards.forEach(c => container.appendChild(c));
+    }
+
+    function clearFilters() {
+        activeStars.clear();
+        activeAmenities.clear();
+        document.querySelectorAll('.sidebar .check-row').forEach(r => r.classList.remove('active'));
+        const filterInput = document.getElementById('filter-text');
+        if (filterInput) filterInput.value = '';
+        const priceSlider = document.getElementById('price-slider');
+        if (priceSlider) priceSlider.value = 60000;
+        const sortSelect = document.getElementById('sort-select');
+        if (sortSelect) sortSelect.value = 'onerilen';
+        applyFilters();
+    }
+
+    // Favorileri LocalStorage ile senkronize et
+    function initFavoriteButtons() {
+        let favs = [];
+        try {
+            favs = JSON.parse(localStorage.getItem('gezipass_favorites') || '[]');
+        } catch (e) {
+            favs = [];
+        }
+
+        document.querySelectorAll('.hotel-item-card').forEach(card => {
+            const name = card.querySelector('.hcard-name')?.innerText.trim();
+            const heartSvg = card.querySelector('.fav svg');
+            if (favs.some(f => f.name === name) && heartSvg) {
+                heartSvg.style.fill = 'var(--wine)';
+            }
+        });
+
+        document.querySelectorAll('.fav').forEach(btn => {
+            btn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const card = this.closest('.hotel-item-card');
+                const hotelObj = {
+                    name: card.querySelector('.hcard-name')?.innerText.trim(),
+                    city: card.querySelector('.hcard-city')?.innerText.trim(),
+                    address: card.querySelector('.hcard-loc')?.innerText.trim(),
+                    photo: card.querySelector('.hcard-img img')?.src,
+                    price: card.getAttribute('data-price') || "3500",
+                    score: card.getAttribute('data-score') || "8.5"
+                };
+
+                let currentFavs = [];
+                try {
+                    currentFavs = JSON.parse(localStorage.getItem('gezipass_favorites') || '[]');
+                } catch (e) {
+                    currentFavs = [];
+                }
+
+                const idx = currentFavs.findIndex(f => f.name === hotelObj.name);
+                const svg = this.querySelector('svg');
+
+                if (idx > -1) {
+                    currentFavs.splice(idx, 1);
+                    if (svg) svg.style.fill = 'none';
+                } else {
+                    currentFavs.push(hotelObj);
+                    if (svg) svg.style.fill = 'var(--wine)';
+                }
+
+                localStorage.setItem('gezipass_favorites', JSON.stringify(currentFavs));
+                if (typeof syncFavBadge === "function") {
+                    syncFavBadge();
+                }
+            };
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCounts();
+        initFavoriteButtons();
+    });
+</script>

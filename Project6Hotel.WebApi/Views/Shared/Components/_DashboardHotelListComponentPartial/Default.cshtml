@@ -1,0 +1,139 @@
+﻿@model List<Project6Hotel.Models.HotelItemViewModel>
+
+@{
+    var defaultBadges = new[] { "Ücretsiz İptal", "Kahvaltı Dahil", "Son 2 Oda", "Erken Rezervasyon" };
+}
+
+<div class="hlist" id="hotel-list">
+    @if (Model != null && Model.Any())
+    {
+        for (int i = 0; i < Model.Count; i++)
+        {
+            var hotel = Model[i];
+            var badgeText = defaultBadges[i % defaultBadges.Length];
+            var starCount = hotel.ReviewScore >= 9.0 ? 5 : (hotel.ReviewScore >= 8.0 ? 4 : 3);
+            var hotelPhoto = string.IsNullOrEmpty(hotel.MainPhotoUrl) 
+                ? "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80" 
+                : hotel.MainPhotoUrl;
+
+            <div class="hcard hotel-item-card"
+                 data-name="@(hotel.Name?.ToLower() ?? "")"
+                 data-city="@(hotel.City?.ToLower() ?? "")"
+                 data-address="@(hotel.Address?.ToLower() ?? "")"
+                 data-price="@hotel.Price"
+                 data-stars="@starCount"
+                 data-score="@hotel.ReviewScore">
+
+                <!-- 1. SOL SÜTUN: Fotoğraf ve Rozetler -->
+                <div class="hcard-img" style="position: relative; min-height: 180px; background: #e6d5b4; overflow: hidden;">
+                    <img src="@hotelPhoto"
+                         alt="@hotel.Name"
+                         style="width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;" />
+
+                    <span class="badge" style="position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.95); color: var(--wine); font-size: 10.5px; font-weight: 700; padding: 5px 10px; border-radius: 99px; display: flex; align-items: center; gap: 5px; z-index: 2;">
+                        <svg style="width: 11px; height: 11px; color: var(--wine);"><use href="#ic-check" /></svg>
+                        @badgeText
+                    </span>
+
+                    <span class="fav" style="position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; z-index: 2; cursor: pointer;">
+                        <svg style="width: 15px; height: 15px; color: var(--wine);"><use href="#ic-heart" /></svg>
+                    </span>
+                </div>
+
+                <!-- 2. ORTA SÜTUN: Otel Detayları & Olanaklar -->
+                <div class="hcard-body" style="padding: 18px 22px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="hcard-city" style="font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-deep); font-weight: 700;">
+                            @hotel.City
+                        </div>
+
+                        <div class="hcard-name" style="font-family: 'Fraunces', serif; font-size: 19px; font-weight: 600; margin-top: 4px; color: var(--ink);">
+                            @hotel.Name
+                        </div>
+
+                        <div class="hcard-type" style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                            <div class="stars" style="display: flex; gap: 1px; color: var(--gold); font-size: 12px;">
+                                @for (int s = 0; s < starCount; s++)
+                                {
+                                    <span>★</span>
+                                }
+                            </div>
+                            <span class="type-txt" style="font-size: 12.5px; color: var(--text-2);">Şehir Oteli</span>
+                        </div>
+
+                        <div class="hcard-loc" style="display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12.5px; color: var(--text-2);">
+                            <svg style="width: 13px; height: 13px; color: var(--gold-deep);"><use href="#ic-pin" /></svg>
+                            @(string.IsNullOrEmpty(hotel.Address) ? $"{hotel.City} merkezine yakın" : hotel.Address)
+                        </div>
+                    </div>
+
+                    <!-- Olanak Rozetleri -->
+                    <div class="hcard-amenities" style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+                        <span class="amenity-tag" style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-1); background: var(--champagne); padding: 5px 10px; border-radius: 8px; font-weight: 600;">
+                            <svg style="width: 12px; height: 12px; color: var(--gold-deep);"><use href="#ic-wifi" /></svg>Wi-Fi
+                        </span>
+                        <span class="amenity-tag" style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-1); background: var(--champagne); padding: 5px 10px; border-radius: 8px; font-weight: 600;">
+                            <svg style="width: 12px; height: 12px; color: var(--gold-deep);"><use href="#ic-spa" /></svg>Spa
+                        </span>
+                        <span class="amenity-tag" style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-1); background: var(--champagne); padding: 5px 10px; border-radius: 8px; font-weight: 600;">
+                            <svg style="width: 12px; height: 12px; color: var(--gold-deep);"><use href="#ic-coffee" /></svg>Kahvaltı
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3. SAĞ SÜTUN: Puan, Fiyat ve Rezervasyon Butonu -->
+                <div class="hcard-side" style="padding: 18px 20px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; text-align: right;">
+                    <div class="rating-line" style="display: flex; align-items: center; gap: 8px; justify-content: flex-end;">
+                        <span class="rating-text" style="font-size: 12.5px; color: var(--text-2); line-height: 1.2;">
+                            <b style="color: var(--ink);">@(hotel.ReviewScore >= 9 ? "Mükemmel" : "Çok İyi")</b><br>
+                            @(hotel.ReviewCount > 0 ? hotel.ReviewCount : 120) değerlendirme
+                        </span>
+                        <span class="rating-badge" style="background: var(--wine); color: #fff; font-size: 13px; font-weight: 700; padding: 5px 9px; border-radius: 8px;">
+                            @(hotel.ReviewScore > 0 ? hotel.ReviewScore.ToString("0.0") : "8.5")
+                        </span>
+                    </div>
+
+                    <div class="price-box" style="margin-top: 12px;">
+                        <div class="cur" style="font-size: 11.5px; color: var(--text-2);">gecelik</div>
+                        <div class="amt" style="font-family: 'Fraunces', serif; font-size: 25px; font-weight: 700; color: var(--ink);">
+                            ₺@hotel.Price.ToString("N0")
+                        </div>
+                        <div class="per" style="font-size: 11px; color: var(--text-2);">vergiler dahil</div>
+                    </div>
+
+                    <!-- Canlı Rezervasyon ve Harita Sayfasına Yönlendiren Buton -->
+                    <a href="@Url.Action("Reserve", "Hotel", new { 
+                            name = hotel.Name, 
+                            city = hotel.City, 
+                            address = hotel.Address, 
+                            price = hotel.Price, 
+                            score = hotel.ReviewScore, 
+                            photo = hotelPhoto,
+                            checkIn = Context.Request.Query["checkInDate"].ToString(),
+                            checkOut = Context.Request.Query["checkOutDate"].ToString(),
+                            adults = Context.Request.Query["adultCount"].ToString()
+                       })"
+                       class="book-btn" 
+                       style="margin-top: 14px; text-decoration: none; display: block; text-align: center; border: none; background: var(--wine); color: #fff; padding: 11px 20px; border-radius: 9px; font-size: 13.5px; font-weight: 700; width: 100%; box-sizing: border-box; cursor: pointer; transition: all 0.2s ease;">
+                        Rezerve Et
+                    </a>
+                </div>
+
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state" style="display: block; text-align: center; padding: 60px 20px; color: var(--text-2); border: 1px dashed var(--line-strong); border-radius: 16px; background: var(--card);">
+            <svg style="width: 36px; height: 36px; margin-bottom: 12px; color: var(--gold-deep);"><use href="#ic-empty" /></svg>
+            <h3 style="font-size: 18px; margin-bottom: 6px; color: var(--ink);">Uygun otel bulunamadı</h3>
+            <p style="font-size: 13px;">Filtreleri gevşetmeyi deneyin.</p>
+        </div>
+    }
+</div>
+
+<div id="no-filter-match" style="display: none; text-align: center; padding: 60px 20px; color: var(--text-2); border: 1px dashed var(--line-strong); border-radius: 16px; background: var(--card); margin-top: 16px;">
+    <svg style="width: 36px; height: 36px; margin-bottom: 12px; color: var(--gold-deep);"><use href="#ic-empty" /></svg>
+    <h3 style="font-size: 18px; margin-bottom: 6px; color: var(--ink);">Filtrelere uygun otel bulunamadı</h3>
+    <p style="font-size: 13px;">Seçtiğiniz kriterleri temizleyerek tekrar deneyebilirsiniz.</p>
+</div>

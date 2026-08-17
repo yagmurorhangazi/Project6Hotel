@@ -1,0 +1,292 @@
+﻿@{
+    ViewData["Title"] = "Favori Otellerim - GEZİPASS";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .fav-page {
+        padding: 40px 0 80px;
+    }
+
+    .fav-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .fav-title {
+        font-family: 'Fraunces', serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .fav-subtitle {
+        font-size: 14px;
+        color: var(--text-2);
+        margin-top: 4px;
+    }
+
+    .clear-all-btn {
+        background: transparent;
+        border: 1px solid var(--line-strong);
+        color: var(--text-2);
+        padding: 8px 18px;
+        border-radius: 99px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+        .clear-all-btn:hover {
+            border-color: var(--wine);
+            color: var(--wine);
+        }
+
+    .fav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 24px;
+    }
+
+    .fav-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform .2s ease;
+    }
+
+        .fav-card:hover {
+            transform: translateY(-4px);
+        }
+
+    .fav-card-img {
+        position: relative;
+        height: 200px;
+        background: var(--champagne-deep);
+    }
+
+        .fav-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .fav-remove-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--wine);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all .2s ease;
+    }
+
+        .fav-remove-btn:hover {
+            background: var(--wine);
+            color: #fff;
+        }
+
+    .fav-card-city {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        background: rgba(43, 36, 32, 0.85);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    .fav-card-body {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: space-between;
+    }
+
+    .fav-hotel-name {
+        font-family: 'Fraunces', serif;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0 0 6px;
+    }
+
+    .fav-hotel-loc {
+        font-size: 12.5px;
+        color: var(--text-2);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 0 16px;
+    }
+
+    .fav-card-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+    }
+
+    .fav-price-amt {
+        font-family: 'Fraunces', serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .fav-reserve-btn {
+        background: var(--wine);
+        color: #fff;
+        text-decoration: none;
+        padding: 9px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background .2s ease;
+    }
+
+        .fav-reserve-btn:hover {
+            background: var(--wine-deep);
+        }
+
+    .empty-fav-state {
+        text-align: center;
+        padding: 80px 20px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: var(--card);
+        display: none;
+    }
+</style>
+
+<div class="wrap fav-page">
+    <div class="fav-header">
+        <div>
+            <h1 class="fav-title">❤️ Favori Otellerim</h1>
+            <p class="fav-subtitle">Kaydettiğiniz tüm oteller burada saklanır ve listelenir.</p>
+        </div>
+        <button onclick="clearAllFavorites()" class="clear-all-btn" id="clear-all-btn">
+            Tüm Favorileri Temizle
+        </button>
+    </div>
+
+    <!-- Favori Oteller Listesi -->
+    <div class="fav-grid" id="favorites-grid"></div>
+
+    <!-- Boş Durum Ekranı -->
+    <div class="empty-fav-state" id="empty-favorites">
+        <svg style="width: 44px; height: 44px; color: var(--gold-deep); margin-bottom: 14px;" viewBox="0 0 24 24">
+            <use href="#ic-heart" />
+        </svg>
+        <h3 style="font-size: 19px; margin-bottom: 6px; color: var(--ink);">Henüz favori oteliniz yok</h3>
+        <p style="color: var(--text-2); font-size: 13.5px; margin-bottom: 20px;">
+            Arama sonuçlarındaki kalp ikonuna basarak otelleri favorilerinize ekleyebilirsiniz.
+        </p>
+        <a href="/" class="btn solid" style="display: inline-block;">Otelleri Keşfet</a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        renderFavorites();
+    });
+
+    function getFavorites() {
+        try {
+            return JSON.parse(localStorage.getItem('gezipass_favorites') || '[]');
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function renderFavorites() {
+        const grid = document.getElementById('favorites-grid');
+        const emptyState = document.getElementById('empty-favorites');
+        const clearBtn = document.getElementById('clear-all-btn');
+        const favs = getFavorites();
+
+        if (favs.length === 0) {
+            grid.innerHTML = '';
+            emptyState.style.display = 'block';
+            if (clearBtn) clearBtn.style.display = 'none';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        if (clearBtn) clearBtn.style.display = 'inline-block';
+
+        grid.innerHTML = favs.map((hotel, index) => `
+            <div class="fav-card">
+                <div class="fav-card-img">
+                    <img src="${hotel.photo || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80'}" alt="${hotel.name}" />
+                    <button class="fav-remove-btn" onclick="removeFavorite(${index})" title="Favorilerden Çıkar">
+                        ✕
+                    </button>
+                    <span class="fav-card-city">${hotel.city || 'ŞEHİR'}</span>
+                </div>
+                <div class="fav-card-body">
+                    <div>
+                        <h3 class="fav-hotel-name">${hotel.name}</h3>
+                        <p class="fav-hotel-loc">
+                            <svg style="width: 12px; height: 12px; color: var(--gold-deep); flex-shrink:0;"><use href="#ic-pin" /></svg>
+                            ${hotel.address || hotel.city + ' Merkez'}
+                        </p>
+                    </div>
+                    <div class="fav-card-foot">
+                        <div>
+                            <div style="font-size: 11px; color: var(--text-2);">gecelik</div>
+                            <div class="fav-price-amt">₺${Number(hotel.price || 3500).toLocaleString('tr-TR')}</div>
+                        </div>
+                        <a href="/Hotel/Reserve?name=${encodeURIComponent(hotel.name)}&city=${encodeURIComponent(hotel.city)}&address=${encodeURIComponent(hotel.address || '')}&price=${hotel.price}&score=${hotel.score || 8.5}&photo=${encodeURIComponent(hotel.photo || '')}"
+                           class="fav-reserve-btn">
+                            Rezerve Et
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function removeFavorite(index) {
+        let favs = getFavorites();
+        favs.splice(index, 1);
+        localStorage.setItem('gezipass_favorites', JSON.stringify(favs));
+        renderFavorites();
+        if (typeof syncFavBadge === "function") {
+            syncFavBadge();
+        }
+    }
+
+    function clearAllFavorites() {
+        if (confirm("Tüm favori otellerinizi silmek istediğinize emin misiniz?")) {
+            localStorage.removeItem('gezipass_favorites');
+            renderFavorites();
+            if (typeof syncFavBadge === "function") {
+                syncFavBadge();
+            }
+        }
+    }
+</script>
