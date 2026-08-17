@@ -34,7 +34,7 @@ namespace Project6Hotel.Services
                         decimal eurRate = rates.GetProperty("EUR").GetDecimal(); // 1 USD = ~0.92 EUR
                         decimal gbpRate = rates.GetProperty("GBP").GetDecimal(); // 1 USD = ~0.78 GBP
 
-                        // Doğru Çapraz Kur Hesaplaması
+                        
                         decimal eurToTry = usdToTry / eurRate;
                         decimal gbpToTry = usdToTry / gbpRate;
 
@@ -53,7 +53,7 @@ namespace Project6Hotel.Services
                 Console.WriteLine($"[Frankfurter Currency Error]: {ex.Message}");
             }
 
-            // 2. ADIM: Yedek Servis - RapidAPI Currency Exchange
+         
             var apiKey = _config["RapidApi:CurrencyApiKey"]
                ?? _config["RapidApi:ApiKey"]
                ?? "ae52b59b77msh80ff6cb75208cf4p15f636jsne64ff6390237";
