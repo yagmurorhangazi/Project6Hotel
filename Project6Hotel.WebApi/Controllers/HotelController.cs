@@ -27,7 +27,7 @@ namespace Project6Hotel.Controllers
             DateTime? checkOutDate = null,
             int adultCount = 2)
         {
-            // 1. Şehir ve Tarih Kontrolleri
+           
             if (string.IsNullOrWhiteSpace(searchCity)) searchCity = "Istanbul";
 
             var checkIn = checkInDate ?? DateTime.Today.AddDays(7);
@@ -40,14 +40,14 @@ namespace Project6Hotel.Controllers
 
             if (adultCount < 1) adultCount = 1;
 
-            // 2. Servisleri İzole Çağır (Biri hata alsa diğeri kesinlikle çalışır)
+           
             var hotelsTask = SafeGetHotelsAsync(searchCity, checkIn, checkOut, adultCount);
             var weatherTask = SafeGetWeatherAsync(searchCity);
             var currencyTask = SafeGetCurrencyAsync();
 
             await Task.WhenAll(hotelsTask, weatherTask, currencyTask);
 
-            // 3. ViewModel Oluştur
+           
             var dashboardModel = new HotelDashboardViewModel
             {
                 SearchCity = searchCity,

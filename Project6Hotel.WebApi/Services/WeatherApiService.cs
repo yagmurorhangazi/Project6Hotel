@@ -20,7 +20,7 @@ namespace Project6Hotel.Services
         {
             if (string.IsNullOrWhiteSpace(cityName)) cityName = "Istanbul";
 
-            // 1. ADIM: Open-Meteo ile Şehrin Koordinatını Bul ve Canlı Hava Durumunu Al
+            
             try
             {
                 var geoUrl = $"https://geocoding-api.open-meteo.com/v1/search?name={Uri.EscapeDataString(cityName)}&count=1&language=tr&format=json";
@@ -70,7 +70,7 @@ namespace Project6Hotel.Services
                 Console.WriteLine($"[Weather Geocoding Exception]: {ex.Message}");
             }
 
-            // 2. ADIM: Yedek Servis - RapidAPI Open Weather Map
+          
             try
             {
                 var cleanCity = NormalizeCity(cityName);

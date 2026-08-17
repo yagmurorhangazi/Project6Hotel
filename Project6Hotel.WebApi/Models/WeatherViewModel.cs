@@ -10,7 +10,7 @@
         public string Description { get; set; } = string.Empty;
         public string IconCode { get; set; } = string.Empty;
 
-        // Dinamik ikon URL'i üretmek için yardımcı property
+       
         public string IconUrl => !string.IsNullOrEmpty(IconCode)
             ? $"https://openweathermap.org/img/wn/{IconCode}@2x.png"
             : string.Empty;
