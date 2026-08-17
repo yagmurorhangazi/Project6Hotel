@@ -17,8 +17,7 @@ namespace Project6Hotel.Services
 
         public async Task<CurrencyViewModel?> GetLiveRatesAsync()
         {
-            // 1. ADIM: Canlı Merkez Bankası API (Frankfurter - ECB)
-            try
+          
             {
                 var url = "https://api.frankfurter.dev/v1/latest?from=USD&to=TRY,EUR,GBP";
                 using var response = await _httpClient.GetAsync(url);
@@ -31,8 +30,8 @@ namespace Project6Hotel.Services
                     if (doc.RootElement.TryGetProperty("rates", out var rates))
                     {
                         decimal usdToTry = rates.GetProperty("TRY").GetDecimal();
-                        decimal eurRate = rates.GetProperty("EUR").GetDecimal(); // 1 USD = ~0.92 EUR
-                        decimal gbpRate = rates.GetProperty("GBP").GetDecimal(); // 1 USD = ~0.78 GBP
+                        decimal eurRate = rates.GetProperty("EUR").GetDecimal(); 
+                        decimal gbpRate = rates.GetProperty("GBP").GetDecimal(); 
 
                         
                         decimal eurToTry = usdToTry / eurRate;
@@ -62,7 +61,7 @@ namespace Project6Hotel.Services
 
             try
             {
-                // İstekleri paralel çalıştırarak gecikmeyi önle
+               
                 var usdTask = GetRapidRate("USD", "TRY", apiKey, currencyHost);
                 var eurTask = GetRapidRate("EUR", "TRY", apiKey, currencyHost);
                 var gbpTask = GetRapidRate("GBP", "TRY", apiKey, currencyHost);
