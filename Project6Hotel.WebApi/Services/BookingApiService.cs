@@ -34,7 +34,7 @@ namespace Project6Hotel.Services
 
             try
             {
-                // 1. ADIM: RapidAPI - Şehre Ait dest_id ve search_type Bilgisini Çek
+             
                 string destId = "";
                 string searchType = "city";
 
@@ -76,7 +76,7 @@ namespace Project6Hotel.Services
                     return hotelList;
                 }
 
-                // 2. ADIM: RapidAPI - Bulunan dest_id ile Canlı Otelleri Çek
+                
                 var hotelsUrl = $"https://{bookingHost}/api/v1/hotels/searchHotels?dest_id={destId}&search_type={searchType}&arrival_date={inDate}&departure_date={outDate}&adults={adults}&room_qty=1&page_number=1&currency_code=TRY";
                 var hotelReq = new HttpRequestMessage(HttpMethod.Get, hotelsUrl);
                 hotelReq.Headers.Add("x-rapidapi-key", apiKey);
@@ -126,11 +126,11 @@ namespace Project6Hotel.Services
                             Currency = "TRY"
                         };
 
-                        // 1. Otel Adı
+                       
                         if (item.TryGetProperty("name", out var n1)) hotel.Name = n1.GetString() ?? "";
                         else if (item.TryGetProperty("hotel_name", out var n2)) hotel.Name = n2.GetString() ?? "";
 
-                        // 2. Fotoğraf
+                       
                         if (item.TryGetProperty("photoUrls", out var photos) && photos.ValueKind == JsonValueKind.Array && photos.GetArrayLength() > 0)
                         {
                             hotel.MainPhotoUrl = photos[0].GetString();
@@ -140,18 +140,18 @@ namespace Project6Hotel.Services
                             hotel.MainPhotoUrl = p1.GetString()?.Replace("square60", "square500");
                         }
 
-                        // 3. Adres
+                       
                         if (item.TryGetProperty("wishlistName", out var a1)) hotel.Address = a1.GetString();
                         else if (item.TryGetProperty("address", out var a2)) hotel.Address = a2.GetString();
                         else hotel.Address = $"{cityName} Merkez";
 
-                        // 4. Puan & Skor
+                       
                         if (item.TryGetProperty("reviewScore", out var r1) && r1.ValueKind == JsonValueKind.Number)
                             hotel.ReviewScore = Math.Round(r1.GetDouble(), 1);
                         else if (item.TryGetProperty("review_score", out var r2) && r2.ValueKind == JsonValueKind.Number)
                             hotel.ReviewScore = Math.Round(r2.GetDouble(), 1);
 
-                        // 5. Yorum Sayısı
+                       
                         if (item.TryGetProperty("reviewCount", out var c1) && c1.ValueKind == JsonValueKind.Number)
                             hotel.ReviewCount = c1.GetInt32();
                         else if (item.TryGetProperty("review_nr", out var c2) && c2.ValueKind == JsonValueKind.Number)
@@ -159,7 +159,7 @@ namespace Project6Hotel.Services
 
                         hotel.ReviewScoreWord = hotel.ReviewScore >= 9.0 ? "Mükemmel" : (hotel.ReviewScore >= 8.0 ? "Çok İyi" : "İyi");
 
-                        // 6. Fiyat (RapidAPI Fiyat Yapısı)
+                       
                         if (item.TryGetProperty("priceBreakdown", out var pb) && pb.TryGetProperty("grossPrice", out var gp) && gp.TryGetProperty("value", out var pVal) && pVal.ValueKind == JsonValueKind.Number)
                         {
                             hotel.Price = Math.Round(pVal.GetDecimal(), 0);
